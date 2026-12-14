@@ -1,108 +1,114 @@
-# Disciplina de Inteligência Artificial - Professor Munif - Unicesumar 2026
+# Artificial Intelligence Course - Professor Munif - Unicesumar 2026
 
-## Classificação de Potencial Apícola em Flores utilizando Inteligência Artificial (Projeto BeeAI)
+## Classifying the Beekeeping Potential of Flowers with Artificial Intelligence (BeeAI Project)
 
-### Integrantes da Equipe
+### Team
 * **Lucas de Oliveira Lima - RA: 23000810-2**
 * **Alexandre Lozano de Souza - RA: 23003803-2**
-* **Gabriel do Nascimento Cano Andrade - RA: 23000555-2** 
-* **Daniel Andrade Mendonça -
-RA:23000397-2**
+* **Gabriel do Nascimento Cano Andrade - RA: 23000555-2**
+* **Daniel Andrade Mendonça - RA: 23000397-2**
 
 ---
 
-### 1. Objetivo do Projeto, Contextualização e Hipótese
+### 1. Project Goal, Context and Hypothesis
 
-#### Contextualização e Objetivo
-Na apicultura comercial e no ecossistema de **Agrotech**, a seleção do local para instalação de apiários é um fator crítico para o sucesso da produção de mel. O mapeamento manual da flora local consome muito tempo e exige conhecimento botânico especializado. 
+#### Context and Goal
+In commercial beekeeping and the **Agrotech** ecosystem, choosing where to place apiaries is critical to honey production. Mapping the local flora by hand takes a lot of time and requires specialized botanical knowledge.
 
-O objetivo deste projeto é desenvolver uma solução automatizada de Visão Computacional capaz de analisar imagens de flores capturadas no campo e determinar se elas possuem potencial apícola real. O sistema classifica as espécies detectadas em duas categorias:
-1. **Adequadas (Melíferas):** Espécies com alta oferta de néctar e pólen, essenciais para o sustento e produtividade das colmeias (*Apis mellifera*).
-2. **Inadequadas (Não-Melíferas):** Espécies com baixo ou nulo valor apícola comercial, atuando como controle negativo.
+The goal of this project is to build an automated Computer Vision solution that analyzes images of flowers captured in the field and determines whether they have real beekeeping potential. The system classifies the detected species into two categories:
+1. **Suitable (Melliferous):** species with a high supply of nectar and pollen, essential for the sustenance and productivity of hives (*Apis mellifera*).
+2. **Unsuitable (Non-melliferous):** species with low or no commercial beekeeping value, used as a negative control.
 
-#### Hipótese Científica
-**Hipótese:** Modelos de Deep Learning baseados em **Redes Neurais Convolucionais (CNNs)** apresentarão um desempenho estatisticamente superior (Acurácia e F1-Score) em comparação com algoritmos tradicionais e estatísticos (como KNN e Naive Bayes).
+#### Scientific Hypothesis
+**Hypothesis:** Deep Learning models based on **Convolutional Neural Networks (CNNs)** will perform statistically better (Accuracy and F1-Score) than traditional and statistical algorithms (such as KNN and Naive Bayes).
 
-*Justificativa:* Algoritmos clássicos exigem o achatamento (*flatten*) de dados multidimensionais de imagem em uma única linha linear. Esse processo destrói completamente as relações espaciais e de vizinhança entre os pixels, impedindo que os modelos tradicionais capturem texturas complexas e padrões geométricos das pétalas. A CNN, por meio de seus filtros convolucionais e camadas de subamostragem (*pooling*), consegue aprender hierarquias de características estruturais automaticamente, adaptando-se muito melhor à variabilidade biológica do campo.
-
----
-
-### 2. Dataset e Preparação dos Dados (Explicação da Base)
-
-#### Origem e Reestruturação da Base
-O projeto utiliza a base pública **Flowers Recognition**. Para adaptar o problema de classificação botânica tradicional ao escopo apícola, realizamos um mapeamento binário das classes do dataset:
-* **Classe Adequadas (Rótulo 1):** `sunflower` (Girassol) e `dandelion` (Dente-de-leão) — espécies com alto índice de visitação por abelhas e excelente retorno de néctar.
-* **Classe Inadequadas (Rótulo 0):** `rose` (Rosa), `tulip` (Tulipa) e `daisy` (Margarida) — espécies com baixo apelo ou utilizadas como controle de classificação negativo no nosso pipeline.
-
-#### Engenharia e Pré-processamento de Dados
-Para o correto funcionamento dos modelos, todas as imagens passam por um pipeline automatizado que executa:
-1. **Filtração de Extensão:** Varredura a nível de arquivo para aceitar estritamente formatos de imagem válidos (`.jpg`, `.jpeg`, `.png`), descartando metadados indesejados.
-2. **Redimensionamento:** Ajuste uniforme de todas as dimensões de imagem para **128x128 pixels**, garantindo matrizes de tamanho idêntico na entrada dos classificadores.
-3. **Normalização Min-Max:** Divisão dos valores brutos dos pixels (escala RGB de 0 a 255) por 255.0. Isso reescala os dados para o intervalo flutuante **[0.0, 1.0]**, otimizando a estabilidade matemática do gradiente descende das Redes Neurais e os cálculos de distância vetorial.
-4. **Divisão Amostral:** Separação randômica e estratificada de **80% dos dados para Treinamento** e **20% para Teste (Avaliação)**.
+*Rationale:* Classical algorithms require flattening multidimensional image data into a single linear row. This completely destroys the spatial and neighborhood relationships between pixels, preventing traditional models from capturing complex textures and geometric petal patterns. A CNN, through its convolutional filters and pooling layers, automatically learns hierarchies of structural features and adapts much better to the biological variability found in the field.
 
 ---
 
-### 3. Métodos da Parte 1 da Disciplina
+### 2. Dataset and Data Preparation
 
-Cumprindo as especificações da primeira etapa da matéria de IA, foram implementados:
-* **K-Nearest Neighbors (KNN):** Um classificador baseado em distância. Ele mapeia o vetor linearizado de 49.152 atributos da flor de teste e calcula as distâncias Euclidianas mais próximas de $k=5$ vizinhos do conjunto de treino para definir a classe por voto majoritário.
-* **Gaussian Naive Bayes:** Um classificador estatístico baseado no Teorema de Bayes. Ele assume uma premissa simplificada de independência total entre os pixels da imagem para calcular as probabilidades *a priori* e determinar a chance de a flor ser adequada para mel.
+#### Origin and Restructuring
+The project uses the public **Flowers Recognition** dataset. To adapt the traditional botanical classification problem to beekeeping, we mapped the dataset classes to a binary problem:
+* **Suitable class (label 1):** `sunflower` and `dandelion`, species with a high bee visitation rate and excellent nectar yield.
+* **Unsuitable class (label 0):** `rose`, `tulip` and `daisy`, species with low appeal, used as the negative control in our pipeline.
 
----
-
-### 4. Métodos da Parte 2 da Disciplina
-
-Para a segunda etapa da avaliação, expandimos os testes aplicando arquiteturas de maior complexidade estrutural e aprendizado profundo:
-* **Support Vector Machine (SVM):** Cria um hiperplano linear de separação máxima tentando isolar as flores com valor apícola positivo das negativas dentro do espaço vetorial de alta dimensionalidade.
-* **Random Forest (Ensemble):** Um método de comitê baseado em 100 árvores de decisão treinadas de forma paralela com subamostragem de dados. A classificação final ocorre pela média das decisões das árvores, mitigando o risco de *overfitting*.
-* **Rede Neural Convolucional (CNN):** Modelo de Deep Learning projetado especificamente para visão computacional, composto por:
-  * 3 Camadas de Convolução (`Conv2D`) com funções de ativação ReLU, extraindo gradualmente bordas, padrões geométricos e texturas de pétalas.
-  * Camadas de Max Pooling (`MaxPooling2D`) para reduzir a dimensionalidade espacial, mantendo os recursos invariantes.
-  * Camada de Achatamento (`Flatten`) interligando os mapas de feições extraídos a uma camada densa oculta de 64 neurônios.
-  * 1 Camada de Saída com ativação **Sigmoide**, responsável por gerar um valor probabilístico exato entre 0 e 1 para a classificação binária.
+#### Data Engineering and Preprocessing
+For the models to work correctly, every image goes through an automated pipeline that performs:
+1. **Extension filtering:** a file-level scan that accepts only valid image formats (`.jpg`, `.jpeg`, `.png`) and discards unwanted metadata.
+2. **Resizing:** every image is resized to **128x128 pixels**, so all classifier inputs are matrices of the same size.
+3. **Min-Max normalization:** raw pixel values (RGB scale 0 to 255) are divided by 255.0, rescaling the data to the floating-point range **[0.0, 1.0]**. This improves the numerical stability of gradient descent in the neural networks and of the vector distance calculations.
+4. **Train/test split:** a random, stratified split of **80% for training** and **20% for testing (evaluation)**.
 
 ---
 
-### 5. Funcionamento Prático da Arquitetura do Código
+### 3. Methods from Part 1 of the Course
 
-A aplicação foi projetada dividindo responsabilidades e evitando acoplamento excessivo. O ecossistema está organizado em 4 módulos fundamentais:
-
-* **`tratar_imagens.py`:** Orquestra a infraestrutura de arquivos. Em vez de copiar fisicamente gigabytes de dados no disco rígido do servidor, o script lê a pasta de origem do Kaggle e cria **links simbólicos (symlinks)** apontando para as novas pastas de classes binárias (`adequadas` e `inadequadas`).
-* **`carregar_Imagens.py`:** Responsável pelo pipeline de Entrada/Saída (I/O). Utiliza a biblioteca `OpenCV` para carregar as matrizes de imagem de forma eficiente, executa o redimensionamento matemático e a divisão vetorial da normalização para $[0, 1]$, retornando os conjuntos prontos estruturados em arrays `NumPy`.
-* **`gerar_graficos.py`:** Módulo exclusivo para avaliação estatística e visual. Isola a biblioteca `Matplotlib` e gera de forma automatizada a curva de aprendizado de perda (*Loss Curve*) da Rede Neural profunda, a matriz de confusão e o gráfico de desempenho comparativo geral.
-* **`main.py`:** O arquivo central. Ele importa as funções dos arquivos, faz a divisão dos dados em subconjuntos através do `train_test_split`, remodela tridimensionalmente os arrays para a CNN, aplica a função de achatamento (*flatten*) para alimentar os modelos tradicionais, realiza os treinamentos e dispara a plotagem final de métricas.
+Following the requirements of the first stage of the course, we implemented:
+* **K-Nearest Neighbors (KNN):** a distance-based classifier. It maps the flattened 49,152-feature vector of the test flower and computes the Euclidean distances to the $k=5$ nearest neighbors in the training set, deciding the class by majority vote.
+* **Gaussian Naive Bayes:** a statistical classifier based on Bayes' Theorem. It makes the simplifying assumption that all image pixels are independent to compute *prior* probabilities and estimate the chance that a flower is suitable for honey.
 
 ---
 
-### 6. Comparação dos Resultados e Conclusão
+### 4. Methods from Part 2 of the Course
 
+For the second stage, we expanded the experiments with structurally more complex architectures and deep learning:
+* **Support Vector Machine (SVM):** builds a maximum-margin linear hyperplane that tries to separate flowers with positive beekeeping value from the negative ones in the high-dimensional vector space.
+* **Random Forest (Ensemble):** an ensemble of 100 decision trees trained in parallel on data subsamples. The final classification averages the trees' decisions, reducing the risk of *overfitting*.
+* **Convolutional Neural Network (CNN):** a Deep Learning model designed specifically for computer vision, made of:
+  * 3 convolution layers (`Conv2D`) with ReLU activations, gradually extracting edges, geometric patterns and petal textures.
+  * Max Pooling layers (`MaxPooling2D`) to reduce spatial dimensionality while keeping invariant features.
+  * A `Flatten` layer connecting the extracted feature maps to a hidden dense layer with 64 neurons.
+  * 1 output layer with **Sigmoid** activation, producing a probability between 0 and 1 for the binary classification.
 
-| Método de IA | Tipo | Acurácia Alcançada |
+---
+
+### 5. How the Code Is Organized
+
+The application separates responsibilities and avoids excessive coupling. It is organized into 4 core modules:
+
+* **`tratar_imagens.py`:** handles the file infrastructure. Instead of physically copying gigabytes of data on the server's disk, the script reads the Kaggle source folder and creates **symbolic links (symlinks)** pointing to the new binary class folders (`adequadas` and `inadequadas`).
+* **`carregar_imagens.py`:** the input/output (I/O) pipeline. It uses `OpenCV` to load image matrices efficiently, resizes them and normalizes them to $[0, 1]$, returning ready-to-use `NumPy` arrays.
+* **`gerar_graficos.py`:** dedicated to statistical and visual evaluation. It isolates `Matplotlib` and automatically generates the deep neural network's *Loss Curve*, the confusion matrix and the overall comparison chart.
+* **`main.py`:** the entry point. It imports the functions from the other files, splits the data with `train_test_split`, reshapes the arrays in 3D for the CNN, flattens them to feed the traditional models, trains everything and plots the final metrics.
+
+---
+
+### 6. Results and Conclusion
+
+| AI Method | Stage | Accuracy |
 | :--- | :--- | :--- |
-| **KNN** | Parte 1 | `0.52` |
-| **Naive Bayes** | Parte 1 | `0.69` |
-| **SVM** | Parte 2 | `0.65` |
-| **Random Forest** | Parte 2 | `0.76` |
-| **Rede Neural (CNN)** | Parte 2 | `0.85` |
+| **KNN** | Part 1 | `0.52` |
+| **Naive Bayes** | Part 1 | `0.69` |
+| **SVM** | Part 2 | `0.65` |
+| **Random Forest** | Part 2 | `0.76` |
+| **Neural Network (CNN)** | Part 2 | `0.85` |
 
-#### Análise Crítica e Conclusão
-Os testes práticos confirmaram a nossa hipótese inicial. O modelo baseado em **Redes Neurais Convolucionais (CNN)** alcançou a maior acurácia de classificação, demonstrando sua robustez superior em capturar o arranjo biológico tridimensional das pétalas sem perder a correlação de proximidade entre os pixels. 
+#### Critical Analysis and Conclusion
+The experiments confirmed our initial hypothesis. The **Convolutional Neural Network (CNN)** reached the highest classification accuracy, showing its superior ability to capture the three-dimensional biological arrangement of petals without losing the proximity relationships between pixels.
 
-O Random Forest apresentou-se como a melhor alternativa entre os algoritmos que utilizam o vetor plano (*flatten*), se sobressaindo ao SVM e ao KNN pela eficiência das decisões combinadas. O Naive Bayes apresentou limitações significativas ao assumir independência entre dados estruturados de imagem.
+Random Forest was the best option among the algorithms that use the flattened vector, outperforming SVM and KNN thanks to its combined decisions. Naive Bayes showed significant limitations because it assumes independence between structured image data.
 
-Concluímos que a integração de Visão Computacional profunda em sistemas de **Agrotech** é altamente viável, viabilizando soluções confiáveis de monitoramento ecológico e planejamento para a apicultura sustentável e industrial de mel.
+We conclude that integrating deep Computer Vision into **Agrotech** systems is highly feasible, enabling reliable ecological monitoring and planning solutions for sustainable and industrial honey production.
 
 ---
 
-### 🛠️ Como Instalar e Rodar o Ecossistema
+### 🛠️ How to Install and Run
 
-1. Certifique-se de ter clonado a estrutura de arquivos modulares completa:
+1. Make sure you have cloned the full modular file structure and placed the dataset in `flowers/`:
    ```text
    ├── main.py
    ├── tratar_imagens.py
-   ├── carregar_Imagens.py
+   ├── carregar_imagens.py
    ├── gerar_graficos.py
    ├── README.md
-   ├── flowers/ (dataset)
-   └── requirements.txt
+   └── flowers/ (dataset)
+   ```
+2. Install the dependencies:
+   ```bash
+   pip install numpy opencv-python scikit-learn tensorflow matplotlib
+   ```
+3. Run the full pipeline:
+   ```bash
+   python main.py
+   ```
